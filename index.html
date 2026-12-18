@@ -190,6 +190,26 @@
       .plan tr.pr td{background:transparent!important}
       .tip{max-width:230px;min-width:190px}
     }
+    .ynow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+    .yp{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:120px;font-variant-numeric:tabular-nums}
+    .yp b{display:block;font-size:12px;color:var(--text-muted);font-weight:500}
+    .yp .yv{font-size:17px;font-weight:650}
+    .yp .yc{font-size:12px;font-weight:600;margin-left:6px}
+    .yscen{flex:1 1 280px;background:var(--bg2);border:1px solid var(--border-active);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45}
+    .yscen b{display:block;font-size:12px;color:var(--text-muted);font-weight:500}
+    .yt{min-width:760px}
+    .yt th,.yt td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;text-align:left;vertical-align:middle;white-space:nowrap}
+    .yt th{color:var(--text-muted);font-weight:500;font-size:12px;white-space:normal;line-height:1.3;vertical-align:bottom}
+    .yt tr:last-child td{border-bottom:0}
+    .yt td.num,.yt th.num{text-align:right}
+    .yt tr.grp td{color:var(--text-muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding-top:12px;background:var(--bg2)}
+    .yt .inst b{font-weight:600}
+    .yt .inst span{display:block;font-size:11px;color:var(--text-muted)}
+    .rc{display:inline-block;min-width:64px;text-align:center;border-radius:6px;padding:3px 6px;font-weight:600;background:var(--neutral)}
+    .rc small{display:block;font-size:10px;font-weight:400;opacity:.85}
+    .wind{font-weight:600}
+    .yt td.inst,.yt th:first-child{position:sticky;left:0;background:var(--bg2);z-index:1}
+    .yt .sub{white-space:normal}
     @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
@@ -215,6 +235,17 @@
     <div class="card"><h2 id="t-longs"></h2><p class="hint" id="t-longs-h"></p><ol class="list" id="longs"></ol></div>
     <div class="card"><h2 id="t-shorts"></h2><p class="hint" id="t-shorts-h"></p><ol class="list" id="shorts"></ol></div>
     <div class="card"><h2 id="t-active"></h2><p class="hint" id="t-active-h"></p><ol class="list" id="active"></ol></div>
+  </section>
+
+  <section class="sec" id="yld-sec">
+    <div class="sec-head">
+      <div><h2 id="t-yld"></h2><p class="hint" id="t-yld-h"></p></div>
+      <div class="filters" id="yld-win"></div>
+    </div>
+    <div class="filters" id="yld-grp"></div>
+    <div class="filters" id="yld-sel"></div>
+    <div class="ynow" id="yld-now"></div>
+    <div class="scroll"><table class="yt" id="yld"></table></div>
   </section>
 
   <section class="sec" id="cmp-sec">
@@ -318,7 +349,21 @@ const L = {
       'Смотри на средний рост и среднее падение: «рос 16 из 20 лет» плохо, если средний рост +2%, а среднее падение −5%.',
       'Данные: месячные закрытия Yahoo Finance. Металлы и нефть это ближайшие фьючерсы (GC, SI, PL, CL, BZ), при смене контракта отдельные месяцы могут сдвигаться на 1–2% относительно CFD. Индексы кассовые, валюты спот. Сервер обновляет данные раз в 12 часов; если источник недоступен, берётся резервная копия. В резервной копии валюты и золото посчитаны по средней цене месяца, поэтому её цифры немного отличаются от живых.',
       'Сезонность это фильтр направления на месяц, а не сигнал на вход и не прогноз. Вход только по сетапу. Сильные новости (война, ФРС, кризис) легко перекрывают сезонность.'],
-    foot:'Не является инвестиционной рекомендацией. Прошлые результаты не гарантируют будущих.'
+    foot:'Не является инвестиционной рекомендацией. Прошлые результаты не гарантируют будущих.',
+    yld:'Доходности США и твои инструменты', yldH:'Посчитано по реальным дневным движениям за выбранный период. Простое правило: смотри столбцы US02Y и US10Y — что обычно делает инструмент, когда эти доходности растут (когда падают — наоборот). «Сегодня толкает»: куда его тянут сегодняшние доходности. Это фон, а не сигнал на вход. Обновляется каждые 5 минут.',
+    yMine:'Мои', ySel:{both:'Обе доходности',US02Y:'Только 2-летки (US02Y)',US10Y:'Только 10-летки (US10Y)'},
+    yWin:{m1:'1 месяц',m3:'3 месяца',y1:'1 год'},
+    yCol:['Инструмент','US02Y растут → он обычно (падают → наоборот)','US10Y растут → он обычно (падают → наоборот)','На +10 б.п.','Сегодня толкает','Сегодня факт'],
+    yStr:{s:'сильная связь',m:'средняя связь',w:'слабая связь',n:'нет связи'},
+    yToday:'сегодня', yBp:'б.п.', yLoad:'Загружаю доходности…', yErr:'Не удалось загрузить доходности. Попробуй позже.',
+    yUp:'⬆ растёт', yDn:'⬇ падает', yIndep:'≈ не зависит',
+    yWindUp:'⬆ вверх', yWindDn:'⬇ вниз', yNoLink:'≈ не влияет', yFlat:'≈ доходности стоят', yHit:'✓ совпало', yMiss:'✗ против', yBy:y=>'по '+y,
+    yScenT:'Доходности сегодня',
+    yS2:{up:'2-летки ⬆ → обычно: доллар ⬆, золото и серебро ⬇, NASDAQ и Russell ⬇, Nikkei ⬆',dn:'2-летки ⬇ → обычно: доллар ⬇, золото и серебро ⬆, NASDAQ и Russell ⬆, Nikkei ⬇',flat:'2-летки почти стоят → фона нет'},
+    yS10:{up:'10-летки ⬆ → обычно: NASDAQ, Russell, S&P и Европа ⬇',dn:'10-летки ⬇ → обычно: NASDAQ, Russell, S&P и Европа ⬆ (если не паника)',flat:'10-летки почти стоят → фона нет'},
+    yScen:{flat:'Почти стоят (меньше 1 б.п.) → фона нет, торгуй по сетапу.',
+      up:d=>`РАСТУТ (${d} б.п.) → обычно: доллар ⬆, золото и серебро ⬇, NASDAQ и Russell ⬇, Nikkei ⬆.`,
+      dn:d=>`ПАДАЮТ (${d} б.п.) → обычно: доллар ⬇, золото и серебро ⬆, NASDAQ и Russell ⬆, Nikkei ⬇.`}
   },
   ua:{
     title:'Сезонність ринків',
@@ -370,7 +415,21 @@ const L = {
       'Дивись на середнє зростання й середнє падіння: «зростав 16 із 20 років» погано, якщо середнє зростання +2%, а середнє падіння −5%.',
       'Дані: місячні закриття Yahoo Finance. Метали й нафта це найближчі ф’ючерси (GC, SI, PL, CL, BZ), при зміні контракту окремі місяці можуть зсуватися на 1–2% відносно CFD. Індекси касові, валюти спот. Сервер оновлює дані раз на 12 годин; якщо джерело недоступне, береться резервна копія. У резервній копії валюти й золото пораховані за середньою ціною місяця, тому її цифри трохи відрізняються від живих.',
       'Сезонність це фільтр напрямку на місяць, а не сигнал на вхід і не прогноз. Вхід лише за сетапом. Сильні новини (війна, ФРС, криза) легко перекривають сезонність.'],
-    foot:'Не є інвестиційною рекомендацією. Минулі результати не гарантують майбутніх.'
+    foot:'Не є інвестиційною рекомендацією. Минулі результати не гарантують майбутніх.',
+    yld:'Дохідності США і твої інструменти', yldH:'Пораховано за реальними денними рухами за вибраний період. Просте правило: дивись стовпці US02Y і US10Y — що зазвичай робить інструмент, коли ці дохідності ростуть (коли падають — навпаки). «Сьогодні штовхає»: куди його тягнуть сьогоднішні дохідності. Це фон, а не сигнал на вхід. Оновлюється кожні 5 хвилин.',
+    yMine:'Мої', ySel:{both:'Обидві дохідності',US02Y:'Лише 2-річні (US02Y)',US10Y:'Лише 10-річні (US10Y)'},
+    yWin:{m1:'1 місяць',m3:'3 місяці',y1:'1 рік'},
+    yCol:['Інструмент','US02Y ростуть → він зазвичай (падають → навпаки)','US10Y ростуть → він зазвичай (падають → навпаки)','На +10 б.п.','Сьогодні штовхає','Сьогодні факт'],
+    yStr:{s:'сильний зв’язок',m:'середній зв’язок',w:'слабкий зв’язок',n:'немає зв’язку'},
+    yToday:'сьогодні', yBp:'б.п.', yLoad:'Завантажую дохідності…', yErr:'Не вдалося завантажити дохідності. Спробуй пізніше.',
+    yUp:'⬆ росте', yDn:'⬇ падає', yIndep:'≈ не залежить',
+    yWindUp:'⬆ вгору', yWindDn:'⬇ вниз', yNoLink:'≈ не впливає', yFlat:'≈ дохідності стоять', yHit:'✓ збіглося', yMiss:'✗ проти', yBy:y=>'за '+y,
+    yScenT:'Дохідності сьогодні',
+    yS2:{up:'2-річні ⬆ → зазвичай: долар ⬆, золото і срібло ⬇, NASDAQ і Russell ⬇, Nikkei ⬆',dn:'2-річні ⬇ → зазвичай: долар ⬇, золото і срібло ⬆, NASDAQ і Russell ⬆, Nikkei ⬇',flat:'2-річні майже стоять → фону немає'},
+    yS10:{up:'10-річні ⬆ → зазвичай: NASDAQ, Russell, S&P і Європа ⬇',dn:'10-річні ⬇ → зазвичай: NASDAQ, Russell, S&P і Європа ⬆ (якщо не паніка)',flat:'10-річні майже стоять → фону немає'},
+    yScen:{flat:'Майже стоять (менше 1 б.п.) → фону немає, торгуй за сетапом.',
+      up:d=>`РОСТУТЬ (${d} б.п.) → зазвичай: долар ⬆, золото і срібло ⬇, NASDAQ і Russell ⬇, Nikkei ⬆.`,
+      dn:d=>`ПАДАЮТЬ (${d} б.п.) → зазвичай: долар ⬇, золото і срібло ⬆, NASDAQ і Russell ⬆, Nikkei ⬇.`}
   },
   en:{
     title:'Market Seasonality',
@@ -422,7 +481,21 @@ const L = {
       'Check average gain against average loss: "up 16 of 20 years" is bad if the average gain is +2% and the average loss is −5%.',
       'Data: Yahoo Finance monthly closes. Metals and oil are front-month futures (GC, SI, PL, CL, BZ); on contract rolls single months can differ from CFDs by 1–2%. Indices are cash, FX is spot. The server refreshes every 12 hours; if the source is down a backup copy is used. In the backup, FX and gold were computed from average monthly prices, so its numbers differ slightly from the live ones.',
       'Seasonality is a monthly direction filter, not an entry signal and not a forecast. Enter only on your setup. Major news (war, Fed, crises) easily overrides seasonality.'],
-    foot:'Not investment advice. Past performance does not guarantee future results.'
+    foot:'Not investment advice. Past performance does not guarantee future results.',
+    yld:'US yields and your instruments', yldH:'Computed from real daily moves over the selected period. Simple rule: look at the US02Y and US10Y columns, what the instrument usually does when those yields rise (when they fall, the opposite). "Today it pushes": where today\'s yields pull it. Background, not an entry signal. Updates every 5 minutes.',
+    yMine:'Mine', ySel:{both:'Both yields',US02Y:'Only 2-year (US02Y)',US10Y:'Only 10-year (US10Y)'},
+    yWin:{m1:'1 month',m3:'3 months',y1:'1 year'},
+    yCol:['Instrument','US02Y rise → it usually (fall → opposite)','US10Y rise → it usually (fall → opposite)','Per +10 bp','Today it pushes','Today actual'],
+    yStr:{s:'strong link',m:'medium link',w:'weak link',n:'no link'},
+    yToday:'today', yBp:'bp', yLoad:'Loading yields…', yErr:'Could not load yields. Try again later.',
+    yUp:'⬆ rises', yDn:'⬇ falls', yIndep:'≈ independent',
+    yWindUp:'⬆ up', yWindDn:'⬇ down', yNoLink:'≈ no effect', yFlat:'≈ yields flat', yHit:'✓ matched', yMiss:'✗ against', yBy:y=>'via '+y,
+    yScenT:'Yields today',
+    yS2:{up:'2-year ⬆ → usually: dollar ⬆, gold and silver ⬇, NASDAQ and Russell ⬇, Nikkei ⬆',dn:'2-year ⬇ → usually: dollar ⬇, gold and silver ⬆, NASDAQ and Russell ⬆, Nikkei ⬇',flat:'2-year almost flat → no background'},
+    yS10:{up:'10-year ⬆ → usually: NASDAQ, Russell, S&P and Europe ⬇',dn:'10-year ⬇ → usually: NASDAQ, Russell, S&P and Europe ⬆ (unless panic)',flat:'10-year almost flat → no background'},
+    yScen:{flat:'Almost flat (under 1 bp) → no background, trade your setup.',
+      up:d=>`RISING (${d} bp) → usually: dollar ⬆, gold and silver ⬇, NASDAQ and Russell ⬇, Nikkei ⬆.`,
+      dn:d=>`FALLING (${d} bp) → usually: dollar ⬇, gold and silver ⬆, NASDAQ and Russell ⬆, Nikkei ⬇.`}
   }
 };
 
@@ -430,7 +503,8 @@ const L = {
 let currentLang = 'ru';
 const today = new Date();
 const NOW_M = today.getMonth() + 1, NOW_Y = today.getFullYear();
-let SEL = NOW_M, GROUP = 'all', MODE = 'edge', DATA = null;
+let SEL = NOW_M, GROUP = 'all', MODE = 'edge', DATA = null, YD = null, YERR = false, YWIN = 'm3', YGRP = 'mine', YSEL = 'both';
+const MINE = ['US2000','NDX100','US500','US30','XAUUSD','XAGUSD','USOIL','JP225','GER40','FRA40','EU50','UK100'];
 const TOUCH = (() => { try { return window.matchMedia('(hover: none)').matches; } catch (e) { return false; } })();
 document.addEventListener('click', (e) => { if (TOUCH && !e.target.closest('.heat td')) document.querySelectorAll('.tip').forEach((x) => { x.hidden = true; }); });
 function store(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
@@ -505,7 +579,7 @@ function renderText(){
   const t = T();
   document.title = t.title + ' | Market Seasonality';
   document.getElementById('t-title').textContent = t.title;
-  [['t-longs','longs'],['t-longs-h','longsH'],['t-shorts','shorts'],['t-shorts-h','shortsH'],['t-active','active'],['t-active-h','activeH'],['t-cmp-h','cmpH'],['t-plan','plan'],['t-plan-h','planH'],['t-heat','heat'],['t-heat-h','heatH'],['t-method','method'],['t-foot','foot'],['t-swipe','swipe']].forEach(([id,k]) => { document.getElementById(id).textContent = t[k]; });
+  [['t-longs','longs'],['t-longs-h','longsH'],['t-shorts','shorts'],['t-shorts-h','shortsH'],['t-active','active'],['t-active-h','activeH'],['t-cmp-h','cmpH'],['t-plan','plan'],['t-plan-h','planH'],['t-heat','heat'],['t-heat-h','heatH'],['t-method','method'],['t-foot','foot'],['t-swipe','swipe'],['t-yld','yld'],['t-yld-h','yldH']].forEach(([id,k]) => { document.getElementById(id).textContent = t[k]; });
   const lv = document.getElementById('levels'); lv.replaceChildren(el('span', null, t.levelsLine));
   t.lvDesc.forEach((d, i) => { const s = el('span'); s.append(lvBadge(3 - i, 1), ' ', d.split(':')[1].trim()); s.firstChild.style.marginLeft = '0'; lv.append(s); });
   const lg = document.getElementById('legend'); lg.replaceChildren();
@@ -706,13 +780,100 @@ function renderHeat(){
   box.append(tb, tip);
 }
 
+/* ── YIELDS ── */
+function yScenario(d2, d10){
+  const v = [d2, d10].filter((x) => x != null); if (!v.length) return null;
+  const d = v.reduce((a, b) => a + b, 0) / v.length;
+  return { k: Math.abs(d) < 1 ? 'flat' : d > 0 ? 'up' : 'dn', d };
+}
+function rStrength(r){ const a = Math.abs(r); return a >= 0.5 ? 's' : a >= 0.3 ? 'm' : a >= 0.15 ? 'w' : 'n'; }
+function rCellUnused(c){
+  const t = T(), td = el('td','num');
+  if (!c || c.r == null) { td.append(el('span','muted','—')); return td; }
+  const b = el('span','rc'); const k = rStrength(c.r);
+  if (k !== 'n') b.style.background = `rgba(var(${c.r > 0 ? '--heat-up' : '--heat-dn'}),${k === 's' ? .5 : k === 'm' ? .3 : .14})`;
+  b.append(document.createTextNode((c.r > 0 ? '+' : c.r < 0 ? '−' : '') + Math.abs(c.r).toFixed(2)), el('small', null, t.yStr[k]));
+  td.append(b); return td;
+}
+function renderYields(){
+  const t = T(), now = document.getElementById('yld-now'), tb = document.getElementById('yld');
+  const wb = document.getElementById('yld-win'); wb.replaceChildren();
+  Object.keys(t.yWin).forEach((k) => { const b = el('button','chip' + (YWIN === k ? ' active' : ''), t.yWin[k]); b.type = 'button'; b.onclick = () => { YWIN = k; store('y_win', k); renderYields(); }; wb.append(b); });
+  const gb = document.getElementById('yld-grp'); gb.replaceChildren();
+  [['mine', t.yMine], ...['all','metals','oil','indices','fx','crosses'].map((k) => [k, t.groups[k]])].forEach(([k, txt]) => { const b = el('button','chip' + (YGRP === k ? ' active' : ''), txt); b.type = 'button'; b.onclick = () => { YGRP = k; store('y_grp', k); renderYields(); }; gb.append(b); });
+  const sb = document.getElementById('yld-sel'); sb.replaceChildren();
+  ['both','US02Y','US10Y'].forEach((k) => { const b = el('button','chip' + (YSEL === k ? ' active' : ''), t.ySel[k]); b.type = 'button'; b.onclick = () => { YSEL = k; store('y_sel', k); renderYields(); }; sb.append(b); });
+  now.replaceChildren(); tb.replaceChildren();
+  if (!YD) { now.append(el('span','empty', YERR ? t.yErr : t.yLoad)); return; }
+  const y2 = YD.yields.US02Y, y10 = YD.yields.US10Y;
+  [['US02Y', y2], ['US10Y', y10]].forEach(([id, y]) => {
+    const p = el('div','yp'); p.append(el('b', null, id + ' · ' + t.yToday));
+    if (y) { p.append(el('span','yv', y.last.toFixed(3) + '%'), el('span','yc ' + (y.chgBp > 0 ? 'up' : y.chgBp < 0 ? 'dn' : 'muted'), (y.chgBp > 0 ? '+' : y.chgBp < 0 ? '−' : '') + Math.abs(y.chgBp).toFixed(1) + ' ' + t.yBp)); }
+    else p.append(el('span','yv muted','—'));
+    now.append(p);
+  });
+  const dx = YD.rows.DXY;
+  if (dx) { const p = el('div','yp'); p.append(el('b', null, 'DXY · ' + t.yToday), el('span','yv', dx.last.toFixed(2)), el('span','yc ' + (dx.chg >= 0 ? 'up' : 'dn'), fmt(dx.chg, 2) + '%')); now.append(p); }
+  const sc = yScenario(y2 && y2.chgBp, y10 && y10.chgBp);
+  if (sc) {
+    const box = el('div','yscen'); box.append(el('b', null, t.yScenT));
+    [['US02Y', y2, t.yS2], ['US10Y', y10, t.yS10]].forEach(([id, y, tx]) => {
+      if (!y || (YSEL !== 'both' && YSEL !== id)) return; const k = Math.abs(y.chgBp) < 1 ? 'flat' : y.chgBp > 0 ? 'up' : 'dn';
+      const line = el('div'); line.append(el('span', k === 'up' ? 'up wind' : k === 'dn' ? 'dn wind' : 'muted', id + ' ' + (y.chgBp > 0 ? '+' : y.chgBp < 0 ? '−' : '') + Math.abs(y.chgBp).toFixed(1) + ' ' + t.yBp + ': '), document.createTextNode(tx[k])); box.append(line);
+    });
+    now.append(box);
+  }
+  const hr = tb.createTHead().insertRow();
+  const showC = (id) => YSEL === 'both' || YSEL === id;
+  t.yCol.forEach((x, i) => { if ((i === 1 && !showC('US02Y')) || (i === 2 && !showC('US10Y'))) return; hr.append(el('th', i === 3 || i === 5 ? 'num' : '', x)); });
+  const ncol = 4 + (showC('US02Y') ? 1 : 0) + (showC('US10Y') ? 1 : 0);
+  const body = tb.createTBody(); let lastG = null;
+  INST.filter((i) => YD.rows[i.id] && (YGRP === 'mine' ? MINE.includes(i.id) : YGRP === 'all' || i.group === YGRP)).forEach((i) => {
+    if (i.group !== lastG) { const gr = body.insertRow(); gr.className = 'grp'; const gt = el('td', null, t.groups[i.group]); gt.colSpan = ncol; gr.append(gt); lastG = i.group; }
+    const row = YD.rows[i.id], tr = body.insertRow();
+    const c2 = row.c.US02Y && row.c.US02Y[YWIN], c10 = row.c.US10Y && row.c.US10Y[YWIN];
+    // главная доходность для инструмента: та, с которой связь сильнее
+    let dom = null;
+    [['US02Y', c2, y2], ['US10Y', c10, y10]].forEach(([id, c, y]) => { if (showC(id) && c && c.r != null && (!dom || Math.abs(c.r) > Math.abs(dom.c.r))) dom = { id, c, y }; });
+    const ti = el('td','inst'); ti.append(el('b', null, i.id)); if (nameOf(i)) ti.append(el('span', null, nameOf(i))); tr.append(ti);
+    const k = dom ? rStrength(dom.c.r) : 'n';
+    [['US02Y', c2], ['US10Y', c10]].forEach(([cid, c]) => {
+      if (!showC(cid)) return;
+      const td = el('td');
+      const kk = c && c.r != null ? rStrength(c.r) : 'n';
+      if (kk === 'n') td.append(el('span','muted', t.yIndep));
+      else { const b = el('span','rc'); b.style.background = `rgba(var(${c.r > 0 ? '--heat-up' : '--heat-dn'}),${kk === 's' ? .5 : kk === 'm' ? .3 : .14})`; b.textContent = c.r > 0 ? t.yUp : t.yDn; td.append(b); }
+      td.append(el('span','sub', t.yStr[kk] + (c && c.r != null ? ' · r ' + (c.r > 0 ? '+' : c.r < 0 ? '−' : '') + Math.abs(c.r).toFixed(2) : '')));
+      tr.append(td);
+    });
+    const tbeta = el('td','num');
+    if (dom && k !== 'n' && dom.c.b10 != null) tbeta.append(el('span', dom.c.b10 >= 0 ? 'up' : 'dn', fmt(dom.c.b10, 2) + '%'));
+    else tbeta.append(el('span','muted','≈ 0'));
+    tr.append(tbeta);
+    const tw = el('td'); let wind = 0;
+    if (!dom || Math.abs(dom.c.r) < 0.3 || !dom.y) tw.append(el('span','muted', t.yNoLink));
+    else if (Math.abs(dom.y.chgBp) < 1) tw.append(el('span','muted', t.yFlat));
+    else { wind = Math.sign(dom.c.r) * Math.sign(dom.y.chgBp); tw.append(el('span','wind ' + (wind > 0 ? 'up' : 'dn'), wind > 0 ? t.yWindUp : t.yWindDn), el('span','sub', dom.id + ' ' + (dom.y.chgBp > 0 ? '+' : '−') + Math.abs(dom.y.chgBp).toFixed(1) + ' ' + t.yBp)); }
+    tr.append(tw);
+    const tc = el('td','num');
+    if (row.chg == null) tc.append(el('span','muted','—'));
+    else { tc.append(el('span', row.chg >= 0 ? 'up' : 'dn', fmt(row.chg, 2) + '%')); if (wind && row.chg) tc.append(el('span','sub', Math.sign(row.chg) === wind ? t.yHit : t.yMiss)); }
+    tr.append(tc);
+  });
+}
+async function loadYields(){
+  try { const d = await getJSON('/api/yields'); if (!d || !d.rows) throw new Error('bad'); YD = d; YERR = false; }
+  catch (e) { if (!YD) YERR = true; }
+  renderYields();
+}
+
 function selectMonth(m){
   SEL = m;
   const box = document.getElementById('heat-box'); const sl = box ? box.scrollLeft : 0;
   renderMonths(); renderLede(); renderCards(); renderCompare(); renderPlan(); renderHeat();
   if (box) box.scrollLeft = sl;
 }
-function renderAll(){ renderText(); renderMeta(); renderMonths(); renderLede(); renderCards(); renderFilters(); renderCompare(); renderPlan(); renderHeat(); }
+function renderAll(){ renderText(); renderMeta(); renderYields(); renderMonths(); renderLede(); renderCards(); renderFilters(); renderCompare(); renderPlan(); renderHeat(); }
 
 /* ── DATA ── */
 async function getJSON(url){ const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
@@ -726,7 +887,10 @@ async function loadData(){
 (function init(){
   const th = load('season_theme'); applyTheme(th === 'light' ? 'light' : 'dark');
   const lg = load('season_lang'); setLang(lg && L[lg] ? lg : ((navigator.language || '').startsWith('uk') ? 'ua' : 'ru'));
+  YWIN = load('y_win') || YWIN; YGRP = load('y_grp') || YGRP; YSEL = load('y_sel') || YSEL;
   loadData();
+  loadYields();
+  setInterval(() => { if (!document.hidden) loadYields(); }, 5 * 60 * 1000);
 })();
 </script>
 </body>
