@@ -161,6 +161,40 @@ async function fetchYahoo(symbol) {
   throw lastErr;
 }
 
+// ── запасной источник для 2-леток: FRED (история, без ключа) + CNBC (живая цена) ──
+async function getText(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+function parseFred(csv) {
+  const map = new Map();
+  csv.split(/\r?\n/).slice(1).forEach((line) => {
+    const [d, v] = line.split(',');
+    const x = parseFloat(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(x) && x > 0) map.set(d, x);
+  });
+  return map;
+}
+function parseCnbc(json) {
+  const q = json && json.FormattedQuoteResult && json.FormattedQuoteResult.FormattedQuote && json.FormattedQuoteResult.FormattedQuote[0];
+  const x = q ? parseFloat(String(q.last).replace('%', '')) : NaN;
+  if (!isFinite(x) || x <= 0 || x > 20) throw new Error('cnbc bad');
+  return x;
+}
+async function fetchUS2Yfallback() {
+  const from = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
+  const map = parseFred(await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`));
+  try {
+    const j = JSON.parse(await getText('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=US2Y&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json'));
+    const nyDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    map.set(nyDay, parseCnbc(j));
+  } catch (e) { /* без живой цены: последняя точка FRED (вчерашнее закрытие) */ }
+  const dates = [...map.keys()].sort();
+  if (dates.length < 30) throw new Error('fred short');
+  return { dates, v: dates.map((d) => map.get(d)), src: 'fred' };
+}
+
 async function pool(items, limit, fn) {
   const out = new Array(items.length);
   let i = 0;
@@ -179,12 +213,16 @@ async function build(fetcher = fetchYahoo) {
   const res = await pool(all, 6, async (x) => parseDaily(await fetcher(x.yahoo)));
   const out = { updated: new Date().toISOString(), windows: WINDOWS, yields: {}, rows: {}, failed: [] };
   const ys = {};
+  // 2-летки: если Yahoo (2YY=F) не отдал данные, берём FRED + CNBC
+  if (!res[0] || res[0].error || res[0].v.length < 30) {
+    try { res[0] = await fetchUS2Yfallback(); } catch (e) { /* останется в failed */ }
+  }
   YIELDS.forEach((y, k) => {
     const s = res[k];
     if (!s || s.error || s.v.length < 30) { out.failed.push(y.id); return; }
     ys[y.id] = normYield(s);
     const t = today(ys[y.id]);
-    out.yields[y.id] = t ? { last: round(t.last, 3), chgBp: round((t.last - t.prev) * 100, 1), date: t.date } : null;
+    out.yields[y.id] = t ? { last: round(t.last, 3), chgBp: round((t.last - t.prev) * 100, 1), date: t.date, src: s.src || 'yahoo' } : null;
   });
   INSTRUMENTS.forEach((ins, j) => {
     const s = res[YIELDS.length + j];
@@ -212,4 +250,4 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports._test = { parseDaily, normYield, pearson, slope, pairs, stats, build, YIELDS, INSTRUMENTS };
+module.exports._test = { parseFred, parseCnbc, fetchUS2Yfallback, parseDaily, normYield, pearson, slope, pairs, stats, build, YIELDS, INSTRUMENTS };
