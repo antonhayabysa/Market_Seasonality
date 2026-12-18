@@ -197,6 +197,20 @@
     .yp .yc{font-size:12px;font-weight:600;margin-left:6px}
     .yscen{flex:1 1 280px;background:var(--bg2);border:1px solid var(--border-active);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45}
     .yscen b{display:block;font-size:12px;color:var(--text-muted);font-weight:500}
+    .ypics{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+    .ypic{background:var(--bg2);border:1px solid var(--border-active);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+    .ypic .yh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .ypic .yh b{font-size:15px}
+    .ypic .ybig{font-size:20px;font-weight:700}
+    .ypic .ybig.up{color:var(--green)} .ypic .ybig.dn{color:var(--red)} .ypic .ybig.muted{color:var(--text-muted)}
+    .ypic .yrow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+    .ypic .ylab{min-width:92px;font-size:13px;font-weight:600;padding-top:3px}
+    .ypic .ychips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+    .ychip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+    .ychip.up{color:var(--green);background:rgba(var(--heat-up),.16);border-color:rgba(var(--heat-up),.5)}
+    .ychip.dn{color:var(--red);background:rgba(var(--heat-dn),.16);border-color:rgba(var(--heat-dn),.5)}
+    .ychip.w{opacity:.55;font-weight:500}
+    .ypic .ynote{font-size:11px;color:var(--text-muted)}
     .yt{min-width:760px}
     .yt th,.yt td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;text-align:left;vertical-align:middle;white-space:nowrap}
     .yt th{color:var(--text-muted);font-weight:500;font-size:12px;white-space:normal;line-height:1.3;vertical-align:bottom}
@@ -245,6 +259,7 @@
     <div class="filters" id="yld-grp"></div>
     <div class="filters" id="yld-sel"></div>
     <div class="ynow" id="yld-now"></div>
+    <div class="ypics" id="yld-pic"></div>
     <div class="scroll"><table class="yt" id="yld"></table></div>
   </section>
 
@@ -358,6 +373,7 @@ const L = {
     yToday:'сегодня', yBp:'б.п.', yLoad:'Загружаю доходности…', yErr:'Не удалось загрузить доходности. Попробуй позже.',
     yUp:'⬆ растёт', yDn:'⬇ падает', yIndep:'≈ не зависит',
     yWindUp:'⬆ вверх', yWindDn:'⬇ вниз', yNoLink:'≈ не влияет', yFlat:'≈ доходности стоят', yHit:'✓ совпало', yMiss:'✗ против', yBy:y=>'по '+y,
+    yPic:{rise:'⬆ РАСТУТ',fall:'⬇ ПАДАЮТ',flat:'≈ почти стоят',now:'Поэтому сейчас:',ifUp:'Если начнут расти:',up:'⬆ растут',dn:'⬇ падают',ind:'≈ не зависят',none:'—',note:w=>`По реальной связи за ${w}. Бледные — слабая связь. Это фон, а не сигнал.`,name:{US02Y:'2-летки (US02Y)',US10Y:'10-летки (US10Y)'}},
     yScenT:'Доходности сегодня',
     yS2:{up:'2-летки ⬆ → обычно: доллар ⬆, золото и серебро ⬇, NASDAQ и Russell ⬇, Nikkei ⬆',dn:'2-летки ⬇ → обычно: доллар ⬇, золото и серебро ⬆, NASDAQ и Russell ⬆, Nikkei ⬇',flat:'2-летки почти стоят → фона нет'},
     yS10:{up:'10-летки ⬆ → обычно: NASDAQ, Russell, S&P и Европа ⬇',dn:'10-летки ⬇ → обычно: NASDAQ, Russell, S&P и Европа ⬆ (если не паника)',flat:'10-летки почти стоят → фона нет'},
@@ -424,6 +440,7 @@ const L = {
     yToday:'сьогодні', yBp:'б.п.', yLoad:'Завантажую дохідності…', yErr:'Не вдалося завантажити дохідності. Спробуй пізніше.',
     yUp:'⬆ росте', yDn:'⬇ падає', yIndep:'≈ не залежить',
     yWindUp:'⬆ вгору', yWindDn:'⬇ вниз', yNoLink:'≈ не впливає', yFlat:'≈ дохідності стоять', yHit:'✓ збіглося', yMiss:'✗ проти', yBy:y=>'за '+y,
+    yPic:{rise:'⬆ РОСТУТЬ',fall:'⬇ ПАДАЮТЬ',flat:'≈ майже стоять',now:'Тому зараз:',ifUp:'Якщо почнуть рости:',up:'⬆ ростуть',dn:'⬇ падають',ind:'≈ не залежать',none:'—',note:w=>`За реальним зв’язком за ${w}. Бліді — слабкий зв’язок. Це фон, а не сигнал.`,name:{US02Y:'2-річні (US02Y)',US10Y:'10-річні (US10Y)'}},
     yScenT:'Дохідності сьогодні',
     yS2:{up:'2-річні ⬆ → зазвичай: долар ⬆, золото і срібло ⬇, NASDAQ і Russell ⬇, Nikkei ⬆',dn:'2-річні ⬇ → зазвичай: долар ⬇, золото і срібло ⬆, NASDAQ і Russell ⬆, Nikkei ⬇',flat:'2-річні майже стоять → фону немає'},
     yS10:{up:'10-річні ⬆ → зазвичай: NASDAQ, Russell, S&P і Європа ⬇',dn:'10-річні ⬇ → зазвичай: NASDAQ, Russell, S&P і Європа ⬆ (якщо не паніка)',flat:'10-річні майже стоять → фону немає'},
@@ -490,6 +507,7 @@ const L = {
     yToday:'today', yBp:'bp', yLoad:'Loading yields…', yErr:'Could not load yields. Try again later.',
     yUp:'⬆ rises', yDn:'⬇ falls', yIndep:'≈ independent',
     yWindUp:'⬆ up', yWindDn:'⬇ down', yNoLink:'≈ no effect', yFlat:'≈ yields flat', yHit:'✓ matched', yMiss:'✗ against', yBy:y=>'via '+y,
+    yPic:{rise:'⬆ RISING',fall:'⬇ FALLING',flat:'≈ almost flat',now:'So right now:',ifUp:'If they start rising:',up:'⬆ rising',dn:'⬇ falling',ind:'≈ independent',none:'—',note:w=>`Based on the real link over ${w}. Faded = weak link. Background, not a signal.`,name:{US02Y:'2-year (US02Y)',US10Y:'10-year (US10Y)'}},
     yScenT:'Yields today',
     yS2:{up:'2-year ⬆ → usually: dollar ⬆, gold and silver ⬇, NASDAQ and Russell ⬇, Nikkei ⬆',dn:'2-year ⬇ → usually: dollar ⬇, gold and silver ⬆, NASDAQ and Russell ⬆, Nikkei ⬇',flat:'2-year almost flat → no background'},
     yS10:{up:'10-year ⬆ → usually: NASDAQ, Russell, S&P and Europe ⬇',dn:'10-year ⬇ → usually: NASDAQ, Russell, S&P and Europe ⬆ (unless panic)',flat:'10-year almost flat → no background'},
@@ -795,6 +813,37 @@ function rCellUnused(c){
   b.append(document.createTextNode((c.r > 0 ? '+' : c.r < 0 ? '−' : '') + Math.abs(c.r).toFixed(2)), el('small', null, t.yStr[k]));
   td.append(b); return td;
 }
+// карточки-подсказки: доходность растёт/падает → что сейчас растёт и что падает (по реальной связи)
+function renderYieldPics(y2, y10){
+  const t = T(), P = t.yPic, box = document.getElementById('yld-pic'); box.replaceChildren();
+  const list = INST.filter((i) => YD.rows[i.id] && (YGRP === 'mine' ? (MINE.includes(i.id) || i.id === 'DXY') : YGRP === 'all' || i.group === YGRP));
+  [['US02Y', y2], ['US10Y', y10]].forEach(([id, y]) => {
+    if (YSEL !== 'both' && YSEL !== id) return;
+    const card = el('div','ypic');
+    const h = el('div','yh'); h.append(el('b', null, P.name[id]));
+    if (!y) { h.append(el('span','ybig muted','—')); card.append(h); box.append(card); return; }
+    const flat = Math.abs(y.chgBp) < 1, ys = flat ? 1 : Math.sign(y.chgBp);
+    h.append(el('span','ybig ' + (flat ? 'muted' : ys > 0 ? 'up' : 'dn'), (flat ? P.flat : ys > 0 ? P.rise : P.fall) + ' ' + (y.chgBp > 0 ? '+' : y.chgBp < 0 ? '−' : '') + Math.abs(y.chgBp).toFixed(1) + ' ' + t.yBp));
+    card.append(h, el('div','ynote', flat ? P.ifUp : P.now));
+    const ups = [], dns = [], ind = [];
+    list.forEach((i) => {
+      const c = YD.rows[i.id].c[id] && YD.rows[i.id].c[id][YWIN];
+      if (!c || c.r == null || Math.abs(c.r) < 0.15) { ind.push(i.id); return; }
+      const d = Math.sign(c.r) * ys;
+      (d > 0 ? ups : dns).push({ id: i.id, a: Math.abs(c.r) });
+    });
+    const row = (lab, arr, cls) => {
+      const r = el('div','yrow'); r.append(el('span','ylab ' + cls, lab)); const ch = el('span','ychips');
+      if (!arr.length) ch.append(el('span','muted', P.none));
+      arr.sort((a, b) => b.a - a.a).forEach((x) => ch.append(el('span','ychip ' + cls + (x.a < 0.3 ? ' w' : ''), x.id)));
+      r.append(ch); return r;
+    };
+    card.append(row(P.up, ups, 'up'), row(P.dn, dns, 'dn'));
+    if (ind.length) { const r = el('div','yrow'); r.append(el('span','ylab muted', P.ind), el('span','ynote', ind.join(', '))); card.append(r); }
+    card.append(el('div','ynote', P.note(t.yWin[YWIN].toLowerCase())));
+    box.append(card);
+  });
+}
 function renderYields(){
   const t = T(), now = document.getElementById('yld-now'), tb = document.getElementById('yld');
   const wb = document.getElementById('yld-win'); wb.replaceChildren();
@@ -803,7 +852,7 @@ function renderYields(){
   [['mine', t.yMine], ...['all','metals','oil','indices','fx','crosses'].map((k) => [k, t.groups[k]])].forEach(([k, txt]) => { const b = el('button','chip' + (YGRP === k ? ' active' : ''), txt); b.type = 'button'; b.onclick = () => { YGRP = k; store('y_grp', k); renderYields(); }; gb.append(b); });
   const sb = document.getElementById('yld-sel'); sb.replaceChildren();
   ['both','US02Y','US10Y'].forEach((k) => { const b = el('button','chip' + (YSEL === k ? ' active' : ''), t.ySel[k]); b.type = 'button'; b.onclick = () => { YSEL = k; store('y_sel', k); renderYields(); }; sb.append(b); });
-  now.replaceChildren(); tb.replaceChildren();
+  now.replaceChildren(); tb.replaceChildren(); document.getElementById('yld-pic').replaceChildren();
   if (!YD) { now.append(el('span','empty', YERR ? t.yErr : t.yLoad)); return; }
   const y2 = YD.yields.US02Y, y10 = YD.yields.US10Y;
   [['US02Y', y2], ['US10Y', y10]].forEach(([id, y]) => {
@@ -814,15 +863,7 @@ function renderYields(){
   });
   const dx = YD.rows.DXY;
   if (dx) { const p = el('div','yp'); p.append(el('b', null, 'DXY · ' + t.yToday), el('span','yv', dx.last.toFixed(2)), el('span','yc ' + (dx.chg >= 0 ? 'up' : 'dn'), fmt(dx.chg, 2) + '%')); now.append(p); }
-  const sc = yScenario(y2 && y2.chgBp, y10 && y10.chgBp);
-  if (sc) {
-    const box = el('div','yscen'); box.append(el('b', null, t.yScenT));
-    [['US02Y', y2, t.yS2], ['US10Y', y10, t.yS10]].forEach(([id, y, tx]) => {
-      if (!y || (YSEL !== 'both' && YSEL !== id)) return; const k = Math.abs(y.chgBp) < 1 ? 'flat' : y.chgBp > 0 ? 'up' : 'dn';
-      const line = el('div'); line.append(el('span', k === 'up' ? 'up wind' : k === 'dn' ? 'dn wind' : 'muted', id + ' ' + (y.chgBp > 0 ? '+' : y.chgBp < 0 ? '−' : '') + Math.abs(y.chgBp).toFixed(1) + ' ' + t.yBp + ': '), document.createTextNode(tx[k])); box.append(line);
-    });
-    now.append(box);
-  }
+  renderYieldPics(y2, y10);
   const hr = tb.createTHead().insertRow();
   const showC = (id) => YSEL === 'both' || YSEL === id;
   t.yCol.forEach((x, i) => { if ((i === 1 && !showC('US02Y')) || (i === 2 && !showC('US10Y'))) return; hr.append(el('th', i === 3 || i === 5 ? 'num' : '', x)); });
